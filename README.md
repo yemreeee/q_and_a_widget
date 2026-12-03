@@ -10,9 +10,11 @@ A Flutter package for displaying questions with multiple-choice radio button opt
 
 * **Dynamic Question Display:** Easily display a list of questions with their respective radio button choices.
 
-* **JSON Output:** Provides a JSON output to the debug console for each selected answer, including the question ID and text, suitable for database storage.
+* **JSON Output:** Returns a structured `List<Map<String, String>>` of all selected answers (including question ID, question text, and selected answer), ready for database storage or API calls.
 
-* **Customizable Questions:** Use your own list of `QuestionChoices` objects to populate the widgets.
+* **Reactive ViewModel:** `QuestionViewModel` extends `ChangeNotifier`, making it easy to listen with `ListenableBuilder` or `addListener`.
+
+* **Customizable Questions & Styling:** Use your own `QuestionChoices` list, control selection state externally (`selectedChoice` / `initialSelectedChoice`), and customize colors, typography, and card styling.
 
 ## Installation
 
@@ -20,7 +22,7 @@ Add this to your `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  q_and_a_widget: ^0.0.1 # Replace with the latest version
+  q_and_a_widget: ^0.1.0 # Replace with the latest version
 ```
 
 Then, run `flutter pub get` in your project's root directory.
@@ -54,7 +56,7 @@ final List<QuestionChoices> myQuestions = const [
 In your StatefulWidget's `initState` method, create an instance of `QuestionViewModel`, optionally passing your custom list of questions.
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:q_and_a_widget/q_and_a_widget.dart';
 
 class MyQuizPage extends StatefulWidget {
@@ -136,7 +138,7 @@ Here's how the Q&A Widget looks in action:
 
 ## JSON Output Format
 
-When a user selects an answer, the `handleChoiceSelected` method in `QuestionViewModel` will print a JSON object representing *all currently selected answers* as a list to the debug console (e.g., in VS Code's Debug Console or your terminal where `flutter run` is executing).
+When a user selects an answer, `handleChoiceSelected` in `QuestionViewModel` updates the internal state, notifies listeners, and returns a `List<Map<String, String>>` representing *all currently selected answers*.
 
 Example JSON output for multiple selections:
 

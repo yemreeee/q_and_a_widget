@@ -1,6 +1,6 @@
 name: q_and_a_widget # The unique name of the package on pub.dev.
 description: A Flutter package for displaying questions with radio button choices, following MVVM architecture. # A brief description of the package's functionality.
-version: 0.0.5 # The current version number of the package. Increment this for new releases.
+version: 0.1.0 # The current version number of the package. Increment this for new releases.
 homepage: https://github.com/yemreeee/q_and_a_widget # The URL to the package's repository or documentation.
 
 environment:
@@ -10,6 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter # Declares Flutter SDK as a dependency, essential for Flutter packages.
+  material_ui: ^1.12.0
   # dart:convert is a built-in Dart library for JSON operations,
   # so it does not need to be explicitly listed here.
 

@@ -8,6 +8,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter # Declares Flutter SDK as a dependency.
+  material_ui: ^1.12.0
   q_and_a_widget: # This is the dependency on your local package.
     path: ../ # Specifies the local path to your q_and_a_widget package.
 

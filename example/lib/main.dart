@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 // Import your package here.
 import 'package:q_and_a_widget/q_and_a_widget.dart';
 import 'dart:convert'; // Required for JsonEncoder
@@ -110,6 +110,12 @@ class _QAPageState extends State<QAPage> {
     _viewModel = QuestionViewModel(questions: _myCustomQuestions);
   }
 
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
+  }
+
   // A method to display the selected answers in a dialog.
   void _showSelectedAnswersDialog() {
     showDialog(
@@ -170,27 +176,41 @@ class _QAPageState extends State<QAPage> {
       appBar: AppBar(
         title: const Text('Q&A Widget Example'),
         centerTitle: true,
+        actions: [
+          IconButton(
+            onPressed: () {
+              _viewModel.clearAnswers();
+              setState(() {
+                _allSelectedAnswers = [];
+              });
+            },
+            tooltip: 'Clear Answers',
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
       ),
       body: Center(
         child: SingleChildScrollView(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Loop through the list of questions from the ViewModel
-              // and create a QuestionWidget for each question.
-              ..._viewModel.questions.map<Widget>((questionData) {
-                return Column(
-                  children: [
-                    QuestionWidget(
-                      questionData: questionData,
-                      // Pass the local _handleChoiceSelected method as the callback.
-                      onChoiceSelected: _handleChoiceSelected,
-                    ),
-                    const SizedBox(height: 30), // Space between widgets
-                  ],
-                );
-              }).toList(),
-            ],
+          child: ListenableBuilder(
+            listenable: _viewModel,
+            builder: (context, _) {
+              return Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: _viewModel.questions.map<Widget>((questionData) {
+                  return Column(
+                    children: [
+                      QuestionWidget(
+                        questionData: questionData,
+                        selectedChoice:
+                            _viewModel.getSelectedAnswer(questionData.id),
+                        onChoiceSelected: _handleChoiceSelected,
+                      ),
+                      const SizedBox(height: 30),
+                    ],
+                  );
+                }).toList(),
+              );
+            },
           ),
         ),
       ),

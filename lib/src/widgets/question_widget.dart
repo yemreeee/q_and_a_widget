@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:q_and_a_widget/src/models/question_choices.dart'; // Imports the Model class for data structure.
+import 'package:material_ui/material_ui.dart';
+import 'package:q_and_a_widget/src/models/question_choices.dart';
 
 /// A Flutter widget that displays a single question with its multiple-choice
 /// options as radio buttons. It's a reusable UI component.
@@ -9,18 +9,60 @@ class QuestionWidget extends StatefulWidget {
 
   /// A callback function that is invoked when a user selects a radio button.
   /// It provides the question's ID, its text, and the selected choice.
-  final Function(String questionId, String questionText, String selectedChoice)?
-      onChoiceSelected;
+  final void Function(
+    String questionId,
+    String questionText,
+    String selectedChoice,
+  )? onChoiceSelected;
+
+  /// Optional controlled selected choice.
+  ///
+  /// When non-null, the widget displays this value as the selected option.
+  /// Combine with [onChoiceSelected] to manage selection state externally.
+  final String? selectedChoice;
+
+  /// Optional initial selected choice for uncontrolled usage.
+  final String? initialSelectedChoice;
+
+  /// Outer margin around the question [Card].
+  final EdgeInsetsGeometry? margin;
+
+  /// Inner padding inside the question [Card].
+  final EdgeInsetsGeometry? padding;
+
+  /// Elevation of the question [Card].
+  final double? elevation;
+
+  /// Shape of the question [Card].
+  final ShapeBorder? shape;
+
+  /// Text style for the question title.
+  final TextStyle? questionStyle;
+
+  /// Text style for each choice label.
+  final TextStyle? choiceStyle;
+
+  /// Active color for the selected radio button.
+  final Color? activeColor;
+
+  /// Placement of the radio button relative to the choice label.
+  final ListTileControlAffinity controlAffinity;
 
   /// Creates a [QuestionWidget].
-  ///
-  /// [questionData] is required and provides the content for the widget.
-  /// [onChoiceSelected] is an optional callback to notify the parent
-  /// (typically the ViewModel or another View) about the user's selection.
   const QuestionWidget({
     super.key,
     required this.questionData,
     this.onChoiceSelected,
+    this.selectedChoice,
+    this.initialSelectedChoice,
+    this.margin,
+    this.padding,
+    this.elevation,
+    this.shape,
+    this.questionStyle,
+    this.choiceStyle,
+    this.activeColor,
+    this.controlAffinity = ListTileControlAffinity.leading,
   });
 
   @override
@@ -29,71 +71,91 @@ class QuestionWidget extends StatefulWidget {
 
 /// The mutable state for the [QuestionWidget].
 class _QuestionWidgetState extends State<QuestionWidget> {
-  /// Stores the currently selected choice for this specific question.
-  /// It's nullable, indicating no choice has been made yet.
   String? _selectedChoice;
+
+  String? get _effectiveSelectedChoice =>
+      widget.selectedChoice ?? _selectedChoice;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedChoice = widget.selectedChoice ?? widget.initialSelectedChoice;
+  }
+
+  @override
+  void didUpdateWidget(covariant QuestionWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selectedChoice != oldWidget.selectedChoice) {
+      _selectedChoice = widget.selectedChoice;
+    } else if (widget.questionData.id != oldWidget.questionData.id) {
+      _selectedChoice = widget.initialSelectedChoice;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final effectiveQuestionStyle = widget.questionStyle ??
+        theme.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.bold,
+          color: theme.colorScheme.primary,
+        ) ??
+        TextStyle(
+          fontSize: 20.0,
+          fontWeight: FontWeight.bold,
+          color: theme.colorScheme.primary,
+        );
+    final effectiveChoiceStyle =
+        widget.choiceStyle ?? theme.textTheme.bodyLarge;
+    final effectiveActiveColor =
+        widget.activeColor ?? theme.colorScheme.primary;
+
     return Card(
-      margin: const EdgeInsets.all(16.0), // Provides spacing around the card.
-      elevation: 8.0, // Adds a shadow effect to the card.
-      shape: RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.circular(15.0)), // Rounds the card corners.
+      margin: widget.margin ?? const EdgeInsets.all(16.0),
+      elevation: widget.elevation ?? 8.0,
+      shape: widget.shape ??
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15.0),
+          ),
       child: Padding(
-        padding: const EdgeInsets.all(
-            20.0), // Internal padding for the card content.
+        padding: widget.padding ?? const EdgeInsets.all(20.0),
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start, // Aligns content to the start (left).
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Displays the question text.
             Text(
               widget.questionData.question,
-              style: const TextStyle(
-                fontSize: 20.0,
-                fontWeight: FontWeight.bold,
-                color: Colors.deepPurple, // Custom text color for the question.
+              style: effectiveQuestionStyle,
+            ),
+            const SizedBox(height: 15.0),
+            RadioGroup<String>(
+              groupValue: _effectiveSelectedChoice,
+              onChanged: (String? value) {
+                if (value == null) return;
+                if (widget.selectedChoice == null) {
+                  setState(() {
+                    _selectedChoice = value;
+                  });
+                }
+                widget.onChoiceSelected?.call(
+                  widget.questionData.id,
+                  widget.questionData.question,
+                  value,
+                );
+              },
+              child: Column(
+                children: widget.questionData.choices.map((choice) {
+                  return RadioListTile<String>(
+                    title: Text(
+                      choice,
+                      style: effectiveChoiceStyle,
+                    ),
+                    value: choice,
+                    activeColor: effectiveActiveColor,
+                    controlAffinity: widget.controlAffinity,
+                  );
+                }).toList(),
               ),
             ),
-            const SizedBox(
-                height:
-                    15.0), // Adds vertical space between the question and choices.
-            // Dynamically generates a list of RadioListTile widgets for each choice.
-            ...widget.questionData.choices.map<Widget>((choice) {
-              return RadioGroup<String>(
-                groupValue:
-                    _selectedChoice, // The currently selected value in this group.
-                onChanged: (String? value) {
-                  setState(() {
-                    _selectedChoice =
-                        value; // Updates the selected choice, triggering a UI rebuild.
-                  });
-                  // Invokes the provided callback function if it's not null and a value is selected.
-                  if (widget.onChoiceSelected != null && value != null) {
-                    widget.onChoiceSelected!(
-                      widget.questionData.id, // Passes the question ID.
-                      widget.questionData.question, // Passes the question text.
-                      value, // Passes the newly selected choice.
-                    );
-                  }
-                },
-                child: RadioListTile<String>(
-                  title: Text(
-                    choice,
-                    style: const TextStyle(fontSize: 16.0),
-                  ),
-                  value: choice, // The value associated with this radio button.
-
-                  activeColor: Colors
-                      .deepPurpleAccent, // Color of the radio button when selected.
-                  controlAffinity: ListTileControlAffinity
-                      .leading, // Places the radio button icon at the start of the tile.
-                ),
-              );
-            }), // Converts the iterable of widgets to a List<Widget>.
-            // The "Selected Choice" text display is intentionally removed as per previous requirements.
           ],
         ),
       ),
