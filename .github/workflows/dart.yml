@@ -33,10 +33,7 @@ jobs:
       - name: Set up Flutter SDK # Step name made more descriptive
         uses: subosito/flutter-action@v2 # Using this action
         with:
-          # Specify the Flutter version your project uses here.
-          # You can also use 'stable' to always get the latest stable version.
-          flutter-version: '3.35.3' # Changed to a more realistic stable version
-          channel: 'stable' # 'stable' is commonly used
+          channel: 'stable' # Always use the latest stable Flutter & Dart SDK
 
       # Added this step to diagnose the Flutter environment.
       # The output will help us understand why 'format' command is not found.
